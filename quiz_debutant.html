@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1A1A1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Quiz Immobilier – Débutant | Richissime</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#F7F5F0;color:#111827;min-height:100vh;padding:0 0 60px}
+.screen{display:none;padding:20px 16px}
+.screen.active{display:block}
+
+/* INTRO */
+.intro-hero{background:linear-gradient(145deg,#1A1A1A 0%,#2C1A06 100%);border-radius:20px;padding:32px 24px;text-align:center;margin-bottom:20px;color:#fff;}
+.richissime-logo{width:72px;height:72px;border-radius:50%;display:block;margin:0 auto 14px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.level-badge{display:inline-block;background:rgba(255,255,255,.12);border:1.5px solid rgba(200,168,75,.6);color:#C8A84B;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:12px}
+.intro-hero h1{font-size:22px;font-weight:700;margin-bottom:6px;color:#fff}
+.intro-hero p{font-size:14px;opacity:.7;line-height:1.5}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #E5E7EB;padding:14px 8px;text-align:center}
+.stat-n{font-size:22px;font-weight:700;color:#1A1A1A}
+.stat-l{font-size:11px;color:#6B7280;margin-top:3px;line-height:1.3}
+.start-btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#C8A84B,#A0782A);color:#fff;font-size:17px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;letter-spacing:.2px;box-shadow:0 4px 14px rgba(200,168,75,.35)}
+.start-btn:active{opacity:.9}
+
+/* QUIZ */
+.q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.q-counter{font-size:13px;color:#6B7280;font-weight:500}
+.q-score{font-size:13px;font-weight:700;color:#A0782A;background:#FDF3DC;padding:4px 12px;border-radius:20px}
+.bar-track{height:6px;background:#E5E7EB;border-radius:3px;margin-bottom:20px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#C8A84B,#A0782A);border-radius:3px;transition:width .4s ease}
+.q-card{background:#fff;border-radius:16px;border:1px solid #E5E7EB;padding:20px;margin-bottom:14px}
+.cat-pill{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+.q-text{font-size:17px;font-weight:600;color:#111827;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:2px solid #E5E7EB;border-radius:12px;background:#fff;color:#111827;font-size:15px;line-height:1.45;text-align:left;cursor:pointer;width:100%;-webkit-appearance:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .1s,background .1s}
+.opt:active{background:#F3F4F6}
+.letter{min-width:28px;height:28px;border-radius:50%;background:#F3F4F6;color:#374151;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,color .15s}
+.opt.correct{border-color:#16A34A;background:#F0FDF4}
+.opt.correct .letter{background:#16A34A;color:#fff}
+.opt.wrong{border-color:#DC2626;background:#FEF2F2}
+.opt.wrong .letter{background:#DC2626;color:#fff}
+.opt.reveal{border-color:#16A34A;background:#F0FDF4}
+.opt.reveal .letter{background:#16A34A;color:#fff}
+.opt.dim{opacity:.35;cursor:default}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.7;display:none}
+.feedback.ok{background:#F0FDF4;border-left:4px solid #16A34A;color:#14532D;border-radius:0 12px 12px 0}
+.feedback.ko{background:#FEF2F2;border-left:4px solid #DC2626;color:#7F1D1D;border-radius:0 12px 12px 0}
+.fb-head{font-weight:700;font-size:15px;display:block;margin-bottom:5px}
+.next-btn{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,#1A1A1A,#2C1A06);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:none;margin-top:14px;-webkit-appearance:none;touch-action:manipulation}
+.next-btn:active{opacity:.85}
+
+/* RESULTS */
+.result-hero{background:linear-gradient(145deg,#1A1A1A 0%,#2C1A06 100%);border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:20px;color:#fff}
+.result-logo{width:48px;height:48px;border-radius:50%;display:block;margin:0 auto 12px}
+.result-pct{font-size:72px;font-weight:800;line-height:1;color:#C8A84B}
+.result-pct span{font-size:32px;font-weight:600;opacity:.7;color:#fff}
+.result-sub{font-size:14px;opacity:.7;margin-top:6px}
+.grade-box{border-radius:14px;padding:16px 18px;margin-bottom:20px;border-left:4px solid #ccc}
+.grade-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.grade-desc{font-size:14px;line-height:1.5}
+.section-lbl{font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.8px;margin:20px 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.cat-card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px}
+.cat-name{font-size:12px;color:#6B7280;margin-bottom:6px;line-height:1.3}
+.cat-sc{font-size:20px;font-weight:700;color:#1A1A1A}
+.cat-pct{font-size:12px;color:#9CA3AF;font-weight:400}
+.mini-bar{height:4px;background:#E5E7EB;border-radius:2px;margin-top:8px;overflow:hidden}
+.mini-fill{height:100%;border-radius:2px}
+.wrong-block{margin-bottom:8px}
+.wrong-item{padding:14px;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;margin-bottom:8px}
+.wrong-cat{font-size:11px;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.wrong-q{font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;line-height:1.4}
+.wrong-exp{font-size:13px;color:#6B7280;font-style:italic;line-height:1.5}
+.btn-row{display:flex;gap:10px;margin-top:4px}
+.btn-again{flex:1;padding:15px;border:2px solid #E5E7EB;border-radius:12px;background:#fff;color:#374151;font-size:15px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation}
+.btn-again:active{background:#F3F4F6}
+</style>
+</head>
+<body>
+
+<div id="s-intro" class="screen active">
+  <div class="intro-hero">
+    <img class="richissime-logo" src="data:image/png;base64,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" alt="Richissime">
+    <div class="level-badge">🟢 Niveau Débutant</div>
+    <h1>Quiz Immobilier</h1>
+    <p>Maîtrisez les fondamentaux de l'investissement immobilier</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-n">20</div><div class="stat-l">Questions</div></div>
+    <div class="stat-card"><div class="stat-n">5</div><div class="stat-l">Thèmes</div></div>
+    <div class="stat-card"><div class="stat-n">~8'</div><div class="stat-l">Durée</div></div>
+  </div>
+  <button class="start-btn" id="start-btn">Commencer le quiz →</button>
+</div>
+
+<div id="s-quiz" class="screen">
+  <div class="q-header">
+    <span class="q-counter" id="q-counter">1 / 20</span>
+    <span class="q-score" id="q-score">0 pt</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+  <div class="q-card">
+    <div id="cat-zone"></div>
+    <p class="q-text" id="q-text"></p>
+  </div>
+  <div class="opts" id="opts"></div>
+  <div class="feedback" id="feedback">
+    <span class="fb-head" id="fb-head"></span>
+    <span id="fb-body"></span>
+  </div>
+  <button class="next-btn" id="next-btn">–</button>
+</div>
+
+<div id="s-results" class="screen">
+  <div class="result-hero">
+    <img class="result-logo" src="data:image/png;base64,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" alt="Richissime">
+    <div class="result-pct" id="r-pct">–<span>%</span></div>
+    <div class="result-sub" id="r-sub"></div>
+  </div>
+  <div class="grade-box" id="grade-box">
+    <div class="grade-title" id="g-title"></div>
+    <div class="grade-desc" id="g-desc"></div>
+  </div>
+  <div class="section-lbl">Par thème</div>
+  <div class="grid2" id="breakdown"></div>
+  <div id="wrongs"></div>
+  <div class="btn-row">
+    <button class="btn-again" id="again-btn">🔄 Recommencer</button>
+  </div>
+</div>
+
+<script>
+var L=["A","B","C","D"];
+var BC={
+  "Marché":"#C8A84B","Rentabilité":"#16A34A","Banque":"#2563EB",
+  "Exploitation":"#7C3AED","Fiscalité":"#DC2626"
+};
+var Q=[
+  {cat:"Marché",col:"#FDF8EC",tc:"#A0782A",
+   q:"Quel site officiel gratuit donne accès aux prix réels des ventes immobilières actées chez le notaire ?",
+   o:["LeBonCoin","DVF (Demande de Valeur Foncière)","SeLoger","MeilleursAgents"],a:1,
+   e:"DVF, géré par l'État, affiche toutes les transactions réelles. LeBonCoin montre des prix affichés qui ne reflètent pas les négociations réelles."},
+  {cat:"Marché",col:"#FDF8EC",tc:"#A0782A",
+   q:"Quel outil permet de repérer les biens en vente depuis plus de 6 mois (les 'biens morts') pour négocier agressivement ?",
+   o:["SeLoger","Bien'Ici","Castorus","AirDNA"],a:2,
+   e:"Castorus trace l'historique complet des annonces. Un bien qui traîne depuis 6+ mois signale un vendeur motivé, prêt à négocier fortement."},
+  {cat:"Marché",col:"#FDF8EC",tc:"#A0782A",
+   q:"Quel outil est indispensable pour analyser la demande en Location Courte Durée (LCD) sur une zone précise ?",
+   o:["Le Tensiomètre locatif","AirDNA","Pappers","Smappen"],a:1,
+   e:"AirDNA aspire les données d'Airbnb et Abritel pour fournir le taux d'occupation, la saisonnalité et le tarif moyen à la nuitée par type de logement sur n'importe quelle zone."},
+  {cat:"Marché",col:"#FDF8EC",tc:"#A0782A",
+   q:"Un 'Market Score' AirDNA indique un marché LCD sain à partir de quel seuil ?",
+   o:["30/100","50/100","70/100","90/100"],a:2,
+   e:"70/100 est le seuil de viabilité. Ce score agrège la demande, la croissance des revenus, la saisonnalité et la régulation locale. En dessous, le risque est trop élevé."},
+  {cat:"Rentabilité",col:"#DCFCE7",tc:"#15803D",
+   q:"Quels sont les 3 leviers d'enrichissement de l'investissement immobilier en pleine propriété ?",
+   o:["Cashflow + TVA récupérable + Plus-value","Cashflow + Capitalisation + Plus-value latente","Rendement + Dividendes + Revente","Loyer + Assurance + Déficit foncier"],a:1,
+   e:"Le cashflow (excédent mensuel), la capitalisation (le locataire rembourse votre crédit) et la plus-value latente (à la revente) sont les 3 moteurs de création de richesse immobilière."},
+  {cat:"Rentabilité",col:"#DCFCE7",tc:"#15803D",
+   q:"Comment se calcule le rendement brut théorique pour comparer rapidement deux zones géographiques ?",
+   o:["(Loyer mensuel / Prix d'achat) x 100","(Loyer moyen au m² x 12 / Prix moyen au m² à l'achat) x 100","Cashflow annuel / Apport","(Loyer x 12 – Charges) / Prix"],a:1,
+   e:"Ce calcul macroscopique permet de filtrer rapidement les zones sans connaître un bien précis : loyer moyen au m² multiplié par 12, divisé par le prix au m² à l'achat."},
+  {cat:"Rentabilité",col:"#DCFCE7",tc:"#15803D",
+   q:"Pourquoi est-il déconseillé d'acheter un bien locatif comptant (sans emprunt) même si vous avez les liquidités ?",
+   o:["Les notaires taxent plus les achats sans emprunt","L'argent bloqué génère un rendement faible, comparable à un Livret A","Il est impossible de faire de la LCD sans crédit","L'État interdit les déductions de charges sans crédit"],a:1,
+   e:"Sans effet de levier, votre capital est immobilisé pour un rendement médiocre. Emprunter pour l'immobilier et placer le cash en ETF est mathématiquement bien plus puissant."},
+  {cat:"Rentabilité",col:"#DCFCE7",tc:"#15803D",
+   q:"Quel est le plafond de prix recommandé au m² pour préserver la rentabilité d'un investissement cashflow ?",
+   o:["1 500 €/m²","2 500 €/m²","4 000 €/m²","6 000 €/m²"],a:1,
+   e:"Au-delà de 2 500 €/m², il est très difficile d'équilibrer l'opération et de dégager un cashflow positif significatif. C'est le filtre de premier niveau pour toute analyse."},
+  {cat:"Banque",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"À quel pourcentage la banque prend-elle en compte vos futurs loyers pour calculer votre taux d'endettement ?",
+   o:["100%","90%","70%","50%"],a:2,
+   e:"La banque applique une décote de 30% pour anticiper les vacances locatives, les impayés et les charges imprévues. C'est une règle systématique chez tous les établissements bancaires."},
+  {cat:"Banque",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"Quel profil emprunteur est le préféré des banquiers pour accorder un crédit immobilier ?",
+   o:["Un investisseur étranger","Un chef d'entreprise aux revenus variables","Un salarié en CDI avec un salaire fixe stable","Un auto-entrepreneur qui débute"],a:2,
+   e:"Les banques adorent les revenus stables et prévisibles. Elles savent que le salaire d'un CDI sera identique pendant 20 ans, ce qui réduit leur risque au maximum."},
+  {cat:"Banque",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"Quel pourcentage du prix total du projet les banques demandent-elles généralement en apport ?",
+   o:["5%","10%","20%","30%"],a:1,
+   e:"10% est le minimum standard. Attention : certaines banques exigent aussi que cet apport couvre les frais d'agence et parfois les travaux. Vérifiez toujours les conditions avant de calculer."},
+  {cat:"Banque",col:"#DBEAFE",tc:"#1D4ED8",
+   q:"Faut-il présenter un business plan LCD (Airbnb) à son banquier pour obtenir un crédit immobilier ?",
+   o:["Oui, les revenus Airbnb rassureront la banque","Non, il faut présenter un dossier en Location Longue Durée","Oui, avec les données AirDNA certifiées","Non, la banque n'a pas besoin de business plan"],a:1,
+   e:"Les banques n'intègrent pas les revenus LCD, jugés trop aléatoires et réglementairement instables. On présente un projet viable en LLD pour rassurer, puis on exploite en LCD une fois les clés obtenues."},
+  {cat:"Exploitation",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Quelle est la règle d'or (CA vs loyer) pour valider un projet de sous-location professionnelle ?",
+   o:["Le CA doit être égal au loyer","Le CA doit représenter 2 fois le loyer","Le CA doit représenter 3 fois le loyer","Le CA doit représenter 5 fois le loyer"],a:2,
+   e:"Avec un CA = 3x le loyer, on peut absorber les frais de gestion (~40%), les charges et les périodes creuses tout en dégageant un cashflow positif. En dessous de 2x, le projet est risqué."},
+  {cat:"Exploitation",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Quelle est la stratégie tarifaire lors du lancement d'une nouvelle annonce Airbnb ?",
+   o:["Fixer le prix le plus élevé pour valoriser le bien","Démarrer bas pour accumuler des avis 5 étoiles rapidement","S'aligner exactement sur la concurrence","Activer la tarification dynamique dès le premier jour"],a:1,
+   e:"Le manque à gagner initial est un budget publicitaire. L'algorithme Airbnb booste les nouvelles annonces et les premiers avis 5 étoiles sont déterminants pour le classement long terme."},
+  {cat:"Exploitation",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Quel aménagement de couchage est recommandé pour optimiser un T3/T4 en LCD ?",
+   o:["Des lits doubles fixes pour les couples","Des canapés-lits BZ économiques","Des lits simples modulables (zippables)","Des hamacs pour maximiser la capacité"],a:2,
+   e:"Les lits zippables peuvent être réunis pour les couples ou séparés pour les groupes de professionnels. C'est la solution la plus flexible pour maximiser l'occupation selon le profil des voyageurs."},
+  {cat:"Exploitation",col:"#F3E8FF",tc:"#6D28D9",
+   q:"Quelle est l'erreur d'organisation la plus critique dans la gestion du ménage en LCD ?",
+   o:["Nettoyer soi-même pour réduire les coûts","Dépendre d'un seul prestataire de ménage (pas de plan B)","Utiliser des produits trop chers","Faire le ménage entre chaque nuitée"],a:1,
+   e:"Il faut avoir au minimum 3 solutions de secours. Une absence maladie le jour d'un check-out peut anéantir votre note en une heure. La fiabilité des transitions est le pilier n°1 de la satisfaction voyageur."},
+  {cat:"Fiscalité",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Le statut LMNP (Loueur Meublé Non Professionnel) permet notamment de bénéficier de quel avantage fiscal majeur ?",
+   o:["Une exonération totale d'impôt à vie","L'amortissement du bien qui annule l'impôt sur les loyers pendant des années","Une TVA récupérable à 20%","Un taux d'imposition plafonné à 10%"],a:1,
+   e:"Le LMNP permet d'amortir la valeur du bien (70-80% du prix) sur ~30 ans, générant un déficit comptable reportable. Résultat : on touche des loyers sans payer d'impôts pendant de nombreuses années."},
+  {cat:"Fiscalité",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Quels sont les deux critères CUMULATIFS pour basculer du statut LMNP au statut LMP (Professionnel) ?",
+   o:["Dépasser 15 000€ de loyers ET louer à l'année","Dépasser 23 000€ de recettes ET ces revenus > autres revenus du foyer","Faire du Airbnb ET dépasser 10 000€","Dépasser 42 500€ de bénéfices ET créer une SCI"],a:1,
+   e:"Les DEUX conditions doivent être remplies simultanément. Si vos salaires sont élevés, vous pouvez percevoir 60 000€ de loyers meublés et rester en LMNP car vos loyers ne dépassent pas vos autres revenus."},
+  {cat:"Fiscalité",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Acheter un bien via une SCI permet-il de cacher ses dettes au banquier pour contourner le taux d'endettement à 35% ?",
+   o:["Oui, c'est l'avantage principal de la SCI","Non, la SCI est transparente et la banque regarde l'endettement des associés","Oui, mais seulement en SCI à l'IS","Non, sauf si l'un des associés est étranger"],a:1,
+   e:"C'est une fausse croyance répandue. La banque regarde toujours l'endettement personnel des bénéficiaires effectifs. La SCI est utile pour la transmission patrimoniale, pas pour masquer des dettes."},
+  {cat:"Fiscalité",col:"#FEE2E2",tc:"#B91C1C",
+   q:"Intégrer l'économie d'impôt d'un dispositif Pinel dans le calcul du rendement est-il recommandé ?",
+   o:["Oui, c'est le rendement réel net","Non, l'avantage fiscal doit être un bonus, le bien doit s'autofinancer seul","Oui, mais uniquement si on détient le bien 9 ans","Non, le Pinel est interdit aux particuliers"],a:1,
+   e:"L'avantage fiscal doit toujours être une cerise sur le gâteau. Un bien Pinel contraint l'investisseur : surcoût à l'achat, loyers plafonnés, remboursement des aides si revente anticipée."}
+];
+
+var order,cur,score,answered,catS,wrongs;
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});document.getElementById(id).classList.add("active");window.scrollTo(0,0);}
+function shuffle(a){var b=a.slice(),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function init(){order=shuffle(Q.map(function(_,i){return i;}));cur=0;score=0;answered=false;wrongs=[];catS={};Q.forEach(function(q){if(!catS[q.cat])catS[q.cat]={c:0,t:0};catS[q.cat].t++;});show("s-quiz");renderQ();}
+function renderQ(){var q=Q[order[cur]];var pct=Math.round(cur/Q.length*100);document.getElementById("bar").style.width=pct+"%";document.getElementById("q-counter").textContent=(cur+1)+" / "+Q.length;document.getElementById("q-score").textContent=score+" pt"+(score>1?"s":"");document.getElementById("cat-zone").innerHTML='<span class="cat-pill" style="background:'+q.col+';color:'+q.tc+';">'+esc(q.cat)+'</span>';document.getElementById("q-text").textContent=q.q;var sh=shuffle(q.o.map(function(o,i){return{t:o,i:i};}));var ci=-1;sh.forEach(function(o,i){if(o.i===q.a)ci=i;});var html="";sh.forEach(function(o,i){html+='<button class="opt" data-i="'+i+'" data-c="'+ci+'" data-qi="'+order[cur]+'" type="button"><span class="letter">'+L[i]+'</span><span>'+esc(o.t)+'</span></button>';});document.getElementById("opts").innerHTML=html;document.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",pick);});var fb=document.getElementById("feedback");fb.style.display="none";fb.className="feedback";document.getElementById("next-btn").style.display="none";answered=false;}
+function pick(){if(answered)return;answered=true;var chosen=parseInt(this.getAttribute("data-i"));var corr=parseInt(this.getAttribute("data-c"));var qi=parseInt(this.getAttribute("data-qi"));var q=Q[qi];var ok=(chosen===corr);document.querySelectorAll(".opt").forEach(function(b){b.removeEventListener("click",pick);var idx=parseInt(b.getAttribute("data-i"));if(idx===chosen&&ok)b.className="opt correct";else if(idx===chosen&&!ok)b.className="opt wrong";else if(idx===corr&&!ok)b.className="opt reveal";else b.className="opt dim";});if(ok){score++;catS[q.cat].c++;}else{wrongs.push({cat:q.cat,q:q.q,e:q.e});}document.getElementById("q-score").textContent=score+" pt"+(score>1?"s":"");var fb=document.getElementById("feedback");document.getElementById("fb-head").textContent=ok?"✓ Bonne réponse !":"✗ Mauvaise réponse";document.getElementById("fb-body").textContent=q.e;fb.className="feedback "+(ok?"ok":"ko");fb.style.display="block";var nb=document.getElementById("next-btn");nb.textContent=(cur+1<Q.length)?"Question suivante →":"Voir les résultats →";nb.style.display="block";}
+function nextQ(){cur++;if(cur<Q.length){renderQ();window.scrollTo(0,0);}else showResults();}
+function showResults(){show("s-results");var pct=Math.round(score/Q.length*100);document.getElementById("r-pct").innerHTML=pct+'<span>%</span>';document.getElementById("r-sub").textContent=score+" bonne"+(score>1?"s":"")+" réponse"+(score>1?"s":"")+" sur "+Q.length;var g,d,bg,tc,bl;if(pct>=85){g="Expert — Fondamentaux maîtrisés";d="Excellente base. Vous êtes prêt à passer au niveau intermédiaire.";bg="#F0FDF4";tc="#14532D";bl="#16A34A";}else if(pct>=70){g="Avancé — Quelques points à consolider";d="Bonne base. Revoyez les thèmes des questions ratées avant de passer au niveau supérieur.";bg="#FDF8EC";tc="#78350F";bl="#C8A84B";}else if(pct>=50){g="Intermédiaire — Formation à approfondir";d:"Des lacunes sur certains modules. Relisez le référentiel avant de progresser.";bg="#FFFBEB";tc="#78350F";bl="#D97706";}else{g="Débutant — Relire le référentiel complet";d:"Revoir l'intégralité des fondamentaux avant de passer au quiz suivant.";bg="#FEF2F2";tc:"#7F1D1D";bl:"#DC2626";}var gb=document.getElementById("grade-box");gb.style.background=bg;gb.style.borderLeftColor=bl;document.getElementById("g-title").style.color=tc;document.getElementById("g-title").textContent=g;document.getElementById("g-desc").style.color=tc;document.getElementById("g-desc").textContent=d;var bd="";Object.keys(catS).forEach(function(k){var v=catS[k],p=Math.round(v.c/v.t*100),bc=BC[k]||"#6B7280";bd+='<div class="cat-card"><div class="cat-name">'+esc(k)+'</div><div class="cat-sc">'+v.c+'/'+v.t+' <span class="cat-pct">('+p+'%)</span></div><div class="mini-bar"><div class="mini-fill" style="width:'+p+'%;background:'+bc+'"></div></div></div>';});document.getElementById("breakdown").innerHTML=bd;var wz=document.getElementById("wrongs");if(wrongs.length){var h='<div class="section-lbl">À retravailler ('+wrongs.length+')</div><div class="wrong-block">';wrongs.forEach(function(w){h+='<div class="wrong-item"><div class="wrong-cat">'+esc(w.cat)+'</div><div class="wrong-q">'+esc(w.q)+'</div><div class="wrong-exp">'+esc(w.e)+'</div></div>';});h+='</div>';wz.innerHTML=h;}else{wz.innerHTML='<p style="text-align:center;padding:16px;color:#16A34A;font-weight:700;">Score parfait — aucune erreur !</p>';}}
+document.getElementById("start-btn").addEventListener("click",init);
+document.getElementById("next-btn").addEventListener("click",nextQ);
+document.getElementById("again-btn").addEventListener("click",function(){show("s-intro");});
+</script>
+</body>
+</html>
